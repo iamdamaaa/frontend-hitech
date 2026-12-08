@@ -2,10 +2,11 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Hero from '../../components/user/umkmmarket/Hero.jsx';
 import ProductCard from '../../components/user/umkmmarket/ProductCard.jsx';
 import DetailCard from '../../components/user/umkmmarket/DetailCard.jsx';
+import DefaultImage from '../../assets/DefaultImage.svg';
 
 const MOBILE_PAGE_SIZE = 4;
 const DESKTOP_PAGE_SIZE = 8;
-const STORAGE_KEY = 'umkm_market_products';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 function normalizeCategory(category) {
   return typeof category === 'string' ? category.trim().toLowerCase() : '';
@@ -19,13 +20,92 @@ function formatCategoryLabel(category) {
     .join(' ');
 }
 
-function UmkmMarket() {
-  const [products, setProducts] = useState([]);
+function sanitizeImageSrc(value) {
+  if (typeof value !== 'string') return DefaultImage;
+  const trimmed = value.trim();
+  if (!trimmed) return DefaultImage;
+
+  if (
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('./') ||
+    trimmed.startsWith('../') ||
+    trimmed.startsWith('data:image/')
+  ) {
+    return !trimmed.startsWith('data:image/svg+xml') ||
+      trimmed.startsWith('data:image/svg+xml;utf8,')
+      ? trimmed
+      : DefaultImage;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+      ? trimmed
+      : DefaultImage;
+  } catch {
+    return DefaultImage;
+  }
+}
+
+function normalizeProduct(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+
+  const productName =
+    typeof raw.product_name === 'string'
+      ? raw.product_name.trim()
+      : typeof raw.productName === 'string'
+        ? raw.productName.trim()
+        : '';
+
+  const price = Number(raw.price);
+  if (!productName || !Number.isFinite(price) || price < 0) {
+    return null;
+  }
+
+  const rawRating =
+    raw.rating && typeof raw.rating === 'object' ? raw.rating : {};
+  const rate = Number.isFinite(Number(rawRating.rate))
+    ? Number(rawRating.rate)
+    : 0;
+  const count = Number.isFinite(Number(rawRating.count))
+    ? Number(rawRating.count)
+    : 0;
+
+  const stok = Number.isFinite(Number(raw.stok)) ? Number(raw.stok) : 0;
+
+  return {
+    id: raw.id,
+    product_name: productName,
+    price,
+    description:
+      typeof raw.description === 'string' && raw.description.trim().length > 0
+        ? raw.description.trim()
+        : 'Deskripsi produk belum tersedia.',
+    category:
+      typeof raw.category === 'string' && raw.category.trim().length > 0
+        ? raw.category.trim()
+        : 'Umum',
+    image: sanitizeImageSrc(raw.image),
+    rating: { rate, count },
+    stok,
+    dibuat_pada: raw.dibuat_pada ?? null,
+  };
+}
+
+function UmkmMarket({
+  products: externalProducts,
+  isLoading: externalLoading,
+  error: externalError,
+  onRetry: externalRetry,
+}) {
+  const isControlled = Array.isArray(externalProducts);
+
+  const [internalProducts, setInternalProducts] = useState([]);
+  const [internalLoading, setInternalLoading] = useState(!isControlled);
+  const [internalError, setInternalError] = useState(null);
+
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-
   const [currentPage, setCurrentPage] = useState(1);
   const [cart, setCart] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -42,55 +122,75 @@ function UmkmMarket() {
     return () => mediaQuery.removeEventListener('change', handleResize);
   }, []);
 
-  const fetchProducts = useCallback(async (signal) => {
-    try {
-      setIsLoading(true);
-      setError(null);
+  const fetchProducts = useCallback(
+    async (signal) => {
+      if (isControlled) return;
 
-      const savedProducts = localStorage.getItem(STORAGE_KEY);
-      if (savedProducts) {
-        const parsed = JSON.parse(savedProducts);
-        if (Array.isArray(parsed)) {
-          setProducts(parsed);
-          setSelectedCategory('all');
-          setActiveIndex(0);
-          setCurrentPage(1);
-          setIsLoading(false);
-          return;
+      try {
+        setInternalLoading(true);
+        setInternalError(null);
+
+        const response = await fetch(`${API_BASE_URL}/api/products`, {
+          signal,
+          credentials: 'include',
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            `Gagal memuat data produk dari server (Status: ${response.status})`
+          );
+        }
+
+        const payload = await response.json();
+        const rawList = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : Array.isArray(payload?.products)
+              ? payload.products
+              : [];
+
+        const normalizedList = rawList
+          .map(normalizeProduct)
+          .filter(Boolean);
+
+        setInternalProducts(normalizedList);
+        setSelectedCategory('all');
+        setActiveIndex(0);
+        setCurrentPage(1);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setInternalError(
+            err.message || 'Terjadi kesalahan saat mengambil data produk.'
+          );
+        }
+      } finally {
+        if (!signal?.aborted) {
+          setInternalLoading(false);
         }
       }
-
-      const response = await fetch('https://fakestoreapi.com/products', { signal });
-      if (!response.ok) {
-        throw new Error(`Gagal memuat data produk (Status: ${response.status})`);
-      }
-
-      const data = await response.json();
-      const validData = Array.isArray(data) ? data : [];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(validData));
-      setProducts(validData);
-      setSelectedCategory('all');
-      setActiveIndex(0);
-      setCurrentPage(1);
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        setError(err.message || 'Terjadi kesalahan saat mengambil data.');
-      }
-    } finally {
-      if (!signal?.aborted) {
-        setIsLoading(false);
-      }
-    }
-  }, []);
+    },
+    [isControlled]
+  );
 
   useEffect(() => {
+    if (isControlled) return;
+
     const controller = new AbortController();
     fetchProducts(controller.signal);
 
     return () => controller.abort();
-  }, [fetchProducts]);
+  }, [fetchProducts, isControlled]);
 
-  // Daftar kategori unik dari data produk
+  const products = useMemo(() => {
+    if (!isControlled) return internalProducts;
+    return externalProducts.map(normalizeProduct).filter(Boolean);
+  }, [isControlled, externalProducts, internalProducts]);
+
+  const isLoading = isControlled ? Boolean(externalLoading) : internalLoading;
+  const error = isControlled ? externalError ?? null : internalError;
+  const handleRetry = isControlled ? externalRetry : () => fetchProducts();
+
   const categories = useMemo(() => {
     const unique = new Set();
     products.forEach((item) => {
@@ -100,7 +200,6 @@ function UmkmMarket() {
     return ['all', ...Array.from(unique)];
   }, [products]);
 
-  // Filter produk berdasarkan kategori terpilih
   const filteredProducts = useMemo(() => {
     if (selectedCategory === 'all') return products;
     return products.filter(
@@ -141,11 +240,12 @@ function UmkmMarket() {
   }, [filteredProducts, currentPage, pageSize]);
 
   const handleAddToCart = useCallback((product) => {
-    if (!product?.id) return;
+    if (!product?.id || product.stok <= 0) return;
 
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
+        if (existing.qty >= product.stok) return prev;
         return prev.map((item) =>
           item.id === product.id ? { ...item, qty: item.qty + 1 } : item
         );
@@ -170,7 +270,7 @@ function UmkmMarket() {
         error={error}
         onPrev={handlePrev}
         onNext={handleNext}
-        onRetry={() => fetchProducts()}
+        onRetry={handleRetry}
       />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -181,7 +281,6 @@ function UmkmMarket() {
           </span>
         </div>
 
-        {/* Tombol Filter Kategori */}
         {!isLoading && !error && categories.length > 1 && (
           <div
             role="group"
@@ -210,7 +309,15 @@ function UmkmMarket() {
           </div>
         )}
 
-        {!isLoading && !error && (
+        {!isLoading && !error && paginatedProducts.length === 0 && (
+          <div className="bg-[#EFE8DD] border-2 border-[#303841] shadow-[4px_4px_0px_#303841] p-6 text-center">
+            <p className="text-sm sm:text-base font-black">
+              Belum ada produk yang tersedia untuk kategori ini.
+            </p>
+          </div>
+        )}
+
+        {!isLoading && !error && paginatedProducts.length > 0 && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {paginatedProducts.map((item) => (
               <ProductCard
@@ -281,7 +388,6 @@ function UmkmMarket() {
         onClose={() => setSelectedProduct(null)}
         onBuy={handleAddToCart}
       />
-
     </main>
   );
 }

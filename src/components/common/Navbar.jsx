@@ -9,7 +9,7 @@ const featureLinks = [
   },
   {
     label: "Sales & CRM",
-    to: "/feature/sales-CRM",
+    to: "/feature/sales-crm",
   },
   {
     label: "Operation & Productivity",
@@ -61,12 +61,13 @@ function Navbar() {
 
           {/* 2. Desktop Navigation Links (Hidden on Mobile, Flex on Desktop) */}
           <div className="hidden md:flex md:items-center md:space-x-6 lg:space-x-8 font-bold text-sm lg:text-base">
-            <a
-              href="#why"
+            <Link
+              to="/#why"
+              onClick={closeAllMenus}
               className="hover:text-[#A63D2F] transition-colors py-1 border-b-2 border-transparent hover:border-[#A63D2F]"
             >
               Why HiTech
-            </a>
+            </Link>
 
             {/* Desktop Dropdown: Features (Mirip Resource) */}
             <div
@@ -135,40 +136,45 @@ function Navbar() {
               {/* Dropdown Menu */}
               {isResourceOpen && (
                 <div className="absolute left-0 mt-1 w-48 bg-[#EFE8DD] border-2 border-[#303841] shadow-[4px_4px_0px_#303841] py-1 z-50">
-                  <a
-                    href="#tutorial"
+                  <Link
+                    to="/#tutorial"
+                    onClick={closeAllMenus}
                     className="block px-4 py-2 text-sm hover:bg-[#76ABAE] hover:text-[#303841] border-b border-[#303841]/20 transition-colors"
                   >
                     Tutorial
-                  </a>
-                  <a
-                    href="#testimonials"
+                  </Link>
+                  <Link
+                    to="/#testimonials"
+                    onClick={closeAllMenus}
                     className="block px-4 py-2 text-sm hover:bg-[#76ABAE] hover:text-[#303841] border-b border-[#303841]/20 transition-colors"
                   >
                     Testimonials
-                  </a>
-                  <a
-                    href="#podcast"
+                  </Link>
+                  <Link
+                    to="/#podcast"
+                    onClick={closeAllMenus}
                     className="block px-4 py-2 text-sm hover:bg-[#76ABAE] hover:text-[#303841] border-b border-[#303841]/20 transition-colors"
                   >
                     Podcast
-                  </a>
-                  <a
-                    href="#blog"
+                  </Link>
+                  <Link
+                    to="/#blog"
+                    onClick={closeAllMenus}
                     className="block px-4 py-2 text-sm hover:bg-[#76ABAE] hover:text-[#303841] transition-colors"
                   >
                     Blog
-                  </a>
+                  </Link>
                 </div>
               )}
             </div>
 
-            <a
-              href="#pricing"
+            <Link
+              to="/#pricing"
+              onClick={closeAllMenus}
               className="hover:text-[#A63D2F] transition-colors py-1 border-b-2 border-transparent hover:border-[#A63D2F]"
             >
               Pricing
-            </a>
+            </Link>
             <NavLink
               to="/umkm-market"
               onClick={closeAllMenus}
@@ -195,9 +201,11 @@ function Navbar() {
             </button>
 
             {/* Sign In Button (Visible on Desktop) */}
-            <Link 
-            to="/sign-in"
-            className="hidden md:inline-block px-4 py-1.5 text-sm font-bold bg-[#FF5722] text-[#EFE8DD] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#A63D2F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all">
+            <Link
+              to="/sign-in"
+              onClick={closeAllMenus}
+              className="hidden md:inline-block px-4 py-1.5 text-sm font-bold bg-[#FF5722] text-[#EFE8DD] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#A63D2F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+            >
               Sign In
             </Link>
 
@@ -220,12 +228,13 @@ function Navbar() {
       {/* 4. Mobile Hamburger Drawer (Mobile-First Dropdown Panel) */}
       {isMenuOpen && (
         <div className="text-center md:hidden bg-[#EFE8DD] border-t-2 border-[#303841] px-4 pt-3 pb-5 space-y-2 shadow-[0_6px_0px_#303841]">
-          <a
-            href="#why"
+          <Link
+            to="/#why"
+            onClick={closeAllMenus}
             className="block px-3 py-2 font-bold text-base border-2 border-transparent hover:border-[#303841] hover:bg-[#E5A93B] transition-all"
           >
             Why HiTech
-          </a>
+          </Link>
 
           {/* Mobile Features Accordion (Mirip Resource) */}
           <div>
@@ -281,31 +290,45 @@ function Navbar() {
 
             {isResourceOpen && (
               <div className="flex flex-col bg-[#EFE8DD] py-1 divide-y divide-[#303841]/20 font-semibold text-sm text-center">
-                <a href="#tutorial" className="py-2 px-3 hover:text-[#A63D2F]">
+                <Link
+                  to="/#tutorial"
+                  onClick={closeAllMenus}
+                  className="py-2 px-3 hover:text-[#A63D2F]"
+                >
                   Tutorial
-                </a>
-                <a
-                  href="#testimonials"
+                </Link>
+                <Link
+                  to="/#testimonials"
+                  onClick={closeAllMenus}
                   className="py-2 px-3 hover:text-[#A63D2F]"
                 >
                   Testimonials
-                </a>
-                <a href="#podcast" className="py-2 px-3 hover:text-[#A63D2F]">
+                </Link>
+                <Link
+                  to="/#podcast"
+                  onClick={closeAllMenus}
+                  className="py-2 px-3 hover:text-[#A63D2F]"
+                >
                   Podcast
-                </a>
-                <a href="#blog" className="py-2 px-3 hover:text-[#A63D2F]">
+                </Link>
+                <Link
+                  to="/#blog"
+                  onClick={closeAllMenus}
+                  className="py-2 px-3 hover:text-[#A63D2F]"
+                >
                   Blog
-                </a>
+                </Link>
               </div>
             )}
           </div>
 
-          <a
-            href="#pricing"
+          <Link
+            to="/#pricing"
+            onClick={closeAllMenus}
             className="block px-3 py-2 font-bold text-base border-2 border-transparent hover:border-[#303841] hover:bg-[#E5A93B] transition-all"
           >
             Pricing
-          </a>
+          </Link>
           <NavLink
             to="/umkm-market"
             onClick={closeAllMenus}
@@ -322,12 +345,13 @@ function Navbar() {
 
           {/* Sign In CTA in Mobile Menu */}
           <div className="pt-2">
-            <a
-              href="#signin"
-              className="block w-full text-center px-4 py-2.5 font-extrabold text-base bg-[#FF5722] text-[#EFE8DD] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#A63D2F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+            <Link
+              to="/sign-in"
+              onClick={closeAllMenus}
+              className="inline-block w-full px-4 py-2 text-sm font-bold bg-[#FF5722] text-[#EFE8DD] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#A63D2F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
             >
               Sign In
-            </a>
+            </Link>
           </div>
         </div>
       )}

@@ -148,6 +148,7 @@ function Hero({
                     setImgSrc(DefaultImage);
                   }
                 }}
+                fetchpriority="high"
                 className="max-h-full max-w-full object-contain block"
               />
             </div>

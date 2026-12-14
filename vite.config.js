@@ -18,11 +18,7 @@ export default defineConfig({
 
   server: {
     proxy: {
-      "/api": {
-        target: "https://backend-hitech.vercel.app",
-        changeOrigin: true,
-        secure: true,
-      },
+      "/api": "http://localhost:3001"
     },
   },
 });

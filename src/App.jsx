@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
-import { getCurrentUser } from "@/service/authService";
+import React, { useCallback, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router";
+import { api } from "@/lib/api";
+import { getCurrentUser } from "@/service/authService";
+
 import UserLayout from "./layout/UserLayout.jsx";
 import Home from "./pages/user/Home.jsx";
 import UmkmMarket from "./pages/user/UmkmMarket";
@@ -17,9 +19,10 @@ import HumanResourceInformationSystem from "./pages/user/feature/HumanResourceIn
 import BusinessIntelligeceAI from "./pages/user/feature/BusinessIntelligenceAI";
 import CusomAndEnterpriseService from "./pages/user/feature/CustomAndService";
 
+// App menjadi satu-satunya pemilik state katalog produk.
 function ProtectedRoute({ children }) {
   const location = useLocation();
-  const [authStatus, setAuthStatus] = useState("loading"); // "loading" | "authenticated" | "unauthenticated"
+  const [authStatus, setAuthStatus] = useState("loading");
 
   useEffect(() => {
     let isMounted = true;
@@ -58,19 +61,96 @@ function ProtectedRoute({ children }) {
 }
 
 function App() {
+  const [products, setProducts] = useState([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(true);
+  const [productError, setProductError] = useState("");
+
+  const fetchProducts = useCallback(async (signal) => {
+    setIsLoadingProducts(true);
+    setProductError("");
+
+    try {
+      const response = await api.get("/api/products", { signal });
+      const payload = response.data;
+
+      const list = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.data)
+          ? payload.data
+          : Array.isArray(payload?.products)
+            ? payload.products
+            : [];
+
+      setProducts(list);
+      return list;
+    } catch (err) {
+      if (signal?.aborted) return [];
+
+      const message =
+        err.response?.data?.message ||
+        err.message ||
+        "Gagal mengambil daftar produk dari server.";
+
+      setProductError(message);
+      throw err;
+    } finally {
+      if (!signal?.aborted) {
+        setIsLoadingProducts(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchProducts(controller.signal).catch(() => {
+      // Error sudah disimpan ke productError untuk ditampilkan oleh halaman.
+    });
+
+    return () => controller.abort();
+  }, [fetchProducts]);
+
+  const handleRefreshProducts = useCallback(async () => {
+    try {
+      await fetchProducts();
+      return true;
+    } catch {
+      return false;
+    }
+  }, [fetchProducts]);
+
   return (
     <Routes>
       <Route element={<UserLayout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/umkm-market" element={<UmkmMarket />} />
+
+        <Route
+          path="/umkm-market"
+          element={
+            <UmkmMarket
+              products={products}
+              isLoading={isLoadingProducts}
+              error={productError}
+              onRetry={handleRefreshProducts}
+            />
+          }
+        />
+
         <Route
           path="/dashboard"
           element={
             <ProtectedRoute>
-              <Dashboard />
+              <Dashboard
+                products={products}
+                setProducts={setProducts}
+                isLoadingProducts={isLoadingProducts}
+                fetchError={productError}
+                onRefreshProducts={handleRefreshProducts}
+              />
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/feature/marketing-acquisition-growth"
           element={<MarketingAcquisitionGrowth />}

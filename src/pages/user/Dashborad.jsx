@@ -21,15 +21,17 @@ const resolveProductImage = (imageUrl) => {
   return trimmed;
 };
 
-function Dashboard() {
+function Dashboard({
+  products = [],
+  setProducts,
+  isLoadingProducts = false,
+  fetchError = "",
+  onRefreshProducts,
+}) {
   const navigate = useNavigate();
 
   const [currentUser, setCurrentUser] = useState(null);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
-
-  const [products, setProducts] = useState([]);
-  const [isLoadingProducts, setIsLoadingProducts] = useState(true);
-  const [fetchError, setFetchError] = useState("");
 
   const [formData, setFormData] = useState(INITIAL_PRODUCT_FORM);
   const [editingId, setEditingId] = useState(null);
@@ -70,46 +72,8 @@ function Dashboard() {
     };
   }, []);
 
-  // 2. Load produk langsung dari backend Next.js (/api/products)
-  const fetchProductsFromBackend = async () => {
-    const { data } = await api.get("/api/products");
-    if (Array.isArray(data)) return data;
-    if (Array.isArray(data?.data)) return data.data;
-    if (Array.isArray(data?.products)) return data.products;
-    return [];
-  };
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadProducts = async () => {
-      try {
-        setIsLoadingProducts(true);
-        setFetchError("");
-
-        const list = await fetchProductsFromBackend();
-        if (!isMounted) return;
-        setProducts(list);
-      } catch (err) {
-        if (!isMounted) return;
-        const message =
-          err.response?.data?.message ||
-          err.message ||
-          "Gagal mengambil daftar produk dari server.";
-        setFetchError(message);
-      } finally {
-        if (isMounted) {
-          setIsLoadingProducts(false);
-        }
-      }
-    };
-
-    loadProducts();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  // Data produk dimiliki App.jsx dan diterima melalui props.
+  // Dashboard tetap mengelola aksi CRUD, lalu memperbarui state milik App.
 
   // ACTION GUARD: Fungsi penjaga di level eksekusi logic berbasis role sesi server
   const guardAdminAction = (actionName = "melakukan perubahan data") => {
@@ -288,13 +252,15 @@ function Dashboard() {
     await handleDeleteProduct(id, product_name);
   };
 
-  // Muat ulang data langsung dari backend
+  // Refresh meminta App.jsx mengambil ulang katalog dari backend.
   const handleRefreshCatalog = async () => {
+    if (typeof onRefreshProducts !== "function") return;
+
     try {
-      setIsLoadingProducts(true);
-      setFetchError("");
-      const list = await fetchProductsFromBackend();
-      setProducts(list);
+      const refreshed = await onRefreshProducts();
+      if (!refreshed) {
+        throw new Error("Gagal memuat ulang katalog dari server.");
+      }
       setEditingId(null);
       setFormData(INITIAL_PRODUCT_FORM);
       setSubmitStatus({
@@ -310,8 +276,6 @@ function Dashboard() {
         type: "error",
         message,
       });
-    } finally {
-      setIsLoadingProducts(false);
     }
   };
 

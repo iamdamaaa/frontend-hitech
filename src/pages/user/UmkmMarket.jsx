@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import Hero from '../../components/user/umkmmarket/Hero.jsx';
 import ProductCard from '../../components/user/umkmmarket/ProductCard.jsx';
 import DetailCard from '../../components/user/umkmmarket/DetailCard.jsx';
@@ -6,7 +7,6 @@ import DefaultImage from '../../assets/DefaultImage.svg';
 
 const MOBILE_PAGE_SIZE = 4;
 const DESKTOP_PAGE_SIZE = 8;
-const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 function normalizeCategory(category) {
   return typeof category === 'string' ? category.trim().toLowerCase() : '';
@@ -93,25 +93,51 @@ function normalizeProduct(raw) {
 }
 
 function UmkmMarket({
-  products: externalProducts,
-  isLoading: externalLoading,
-  error: externalError,
-  onRetry: externalRetry,
+  products: externalProducts = [],
+  isLoading = false,
+  error = null,
+  onRetry,
 }) {
-  const isControlled = Array.isArray(externalProducts);
+  // UmkmMarket hanya menerima data dari App.jsx. Tidak ada fetch produk di sini.
+  const products = useMemo(
+    () => externalProducts.map(normalizeProduct).filter(Boolean),
+    [externalProducts]
+  );
 
-  const [internalProducts, setInternalProducts] = useState([]);
-  const [internalLoading, setInternalLoading] = useState(!isControlled);
-  const [internalError, setInternalError] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const handleRetry = onRetry;
+  const productIdFromUrl = searchParams.get('productId');
 
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeIndex, setActiveIndex] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [cart, setCart] = useState([]);
-  const [selectedProduct, setSelectedProduct] = useState(null);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
+
+  // Detail dipilih berdasarkan ID pada URL, sehingga URL dapat dibagikan.
+  const selectedProduct = useMemo(
+    () => products.find((item) => String(item.id) === String(productIdFromUrl)) ?? null,
+    [products, productIdFromUrl]
+  );
+
+  const handleOpenDetail = useCallback((product) => {
+    if (!product?.id) return;
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('productId', String(product.id));
+      return next;
+    });
+  }, [setSearchParams]);
+
+  const handleCloseDetail = useCallback(() => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('productId');
+      return next;
+    });
+  }, [setSearchParams]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 1024px)');
@@ -121,75 +147,6 @@ function UmkmMarket({
     mediaQuery.addEventListener('change', handleResize);
     return () => mediaQuery.removeEventListener('change', handleResize);
   }, []);
-
-  const fetchProducts = useCallback(
-    async (signal) => {
-      if (isControlled) return;
-
-      try {
-        setInternalLoading(true);
-        setInternalError(null);
-
-        const response = await fetch(`${API_BASE_URL}/api/products`, {
-          signal,
-          credentials: 'include',
-        });
-
-        if (!response.ok) {
-          throw new Error(
-            `Gagal memuat data produk dari server (Status: ${response.status})`
-          );
-        }
-
-        const payload = await response.json();
-        const rawList = Array.isArray(payload)
-          ? payload
-          : Array.isArray(payload?.data)
-            ? payload.data
-            : Array.isArray(payload?.products)
-              ? payload.products
-              : [];
-
-        const normalizedList = rawList
-          .map(normalizeProduct)
-          .filter(Boolean);
-
-        setInternalProducts(normalizedList);
-        setSelectedCategory('all');
-        setActiveIndex(0);
-        setCurrentPage(1);
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          setInternalError(
-            err.message || 'Terjadi kesalahan saat mengambil data produk.'
-          );
-        }
-      } finally {
-        if (!signal?.aborted) {
-          setInternalLoading(false);
-        }
-      }
-    },
-    [isControlled]
-  );
-
-  useEffect(() => {
-    if (isControlled) return;
-
-    const controller = new AbortController();
-    fetchProducts(controller.signal);
-
-    return () => controller.abort();
-  }, [fetchProducts, isControlled]);
-
-  const products = useMemo(() => {
-    if (!isControlled) return internalProducts;
-    return externalProducts.map(normalizeProduct).filter(Boolean);
-  }, [isControlled, externalProducts, internalProducts]);
-
-  const isLoading = isControlled ? Boolean(externalLoading) : internalLoading;
-  const error = isControlled ? externalError ?? null : internalError;
-  const handleRetry = isControlled ? externalRetry : () => fetchProducts();
 
   const categories = useMemo(() => {
     const unique = new Set();
@@ -324,7 +281,7 @@ function UmkmMarket({
                 key={item.id}
                 product={item}
                 onBuy={handleAddToCart}
-                onDetail={(prod) => setSelectedProduct(prod)}
+                onDetail={handleOpenDetail}
               />
             ))}
           </div>
@@ -385,7 +342,7 @@ function UmkmMarket({
 
       <DetailCard
         product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
+        onClose={handleCloseDetail}
         onBuy={handleAddToCart}
       />
     </main>

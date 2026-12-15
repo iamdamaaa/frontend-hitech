@@ -25,4 +25,9 @@ export default defineConfig({
       },
     },
   },
+
+  // Tambahan untuk keperluan diagnosis
+  build: {
+    sourcemap: true,
+  },
 });

@@ -27,6 +27,7 @@ function Dashboard({
   isLoadingProducts = false,
   fetchError = "",
   onRefreshProducts,
+  onEnsureLoaded,
 }) {
   const navigate = useNavigate();
 
@@ -71,6 +72,12 @@ function Dashboard({
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+  if (typeof onEnsureLoaded === "function") {
+    onEnsureLoaded();
+  }
+}, [onEnsureLoaded]);
 
   // Data produk dimiliki App.jsx dan diterima melalui props.
   // Dashboard tetap mengelola aksi CRUD, lalu memperbarui state milik App.

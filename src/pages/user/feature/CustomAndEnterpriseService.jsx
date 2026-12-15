@@ -1,6 +1,6 @@
 import HeroCustomAndEnterpriseService from "@/components/user/feature/customAndEnterpriseService/HeroCustomAndEnterpriceService";
 
-function CusomAndEnterpriseService() {
+function CustomAndEnterpriseService() {
     return(
         <main>
             <HeroCustomAndEnterpriseService />
@@ -8,4 +8,4 @@ function CusomAndEnterpriseService() {
     )
 }
 
-export default CusomAndEnterpriseService;
+export default CustomAndEnterpriseService;

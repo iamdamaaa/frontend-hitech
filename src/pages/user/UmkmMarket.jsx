@@ -97,8 +97,15 @@ function UmkmMarket({
   isLoading = false,
   error = null,
   onRetry,
+  onEnsureLoaded,
 }) {
-  // UmkmMarket hanya menerima data dari App.jsx. Tidak ada fetch produk di sini.
+  // Memastikan katalog dimuat lewat App.jsx saat rute /umkm-market diakses.
+  useEffect(() => {
+    if (typeof onEnsureLoaded === 'function') {
+      onEnsureLoaded();
+    }
+  }, [onEnsureLoaded]);
+
   const products = useMemo(
     () => externalProducts.map(normalizeProduct).filter(Boolean),
     [externalProducts]
@@ -118,18 +125,23 @@ function UmkmMarket({
 
   // Detail dipilih berdasarkan ID pada URL, sehingga URL dapat dibagikan.
   const selectedProduct = useMemo(
-    () => products.find((item) => String(item.id) === String(productIdFromUrl)) ?? null,
+    () =>
+      products.find((item) => String(item.id) === String(productIdFromUrl)) ??
+      null,
     [products, productIdFromUrl]
   );
 
-  const handleOpenDetail = useCallback((product) => {
-    if (!product?.id) return;
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('productId', String(product.id));
-      return next;
-    });
-  }, [setSearchParams]);
+  const handleOpenDetail = useCallback(
+    (product) => {
+      if (!product?.id) return;
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('productId', String(product.id));
+        return next;
+      });
+    },
+    [setSearchParams]
+  );
 
   const handleCloseDetail = useCallback(() => {
     setSearchParams((prev) => {
@@ -163,6 +175,11 @@ function UmkmMarket({
       (item) => normalizeCategory(item?.category) === selectedCategory
     );
   }, [products, selectedCategory]);
+
+  const safeActiveIndex = useMemo(() => {
+    if (!filteredProducts.length) return 0;
+    return Math.min(activeIndex, filteredProducts.length - 1);
+  }, [activeIndex, filteredProducts.length]);
 
   const handleSelectCategory = useCallback((category) => {
     setSelectedCategory(category);
@@ -219,8 +236,8 @@ function UmkmMarket({
   return (
     <main className="min-h-screen bg-[#EFE8DD] text-[#303841] font-sans selection:bg-[#E5A93B] selection:text-[#303841] pb-16">
       <Hero
-        product={filteredProducts[activeIndex] ?? products[activeIndex]}
-        currentIndex={activeIndex}
+        product={filteredProducts[safeActiveIndex] ?? null}
+        currentIndex={safeActiveIndex}
         totalItems={filteredProducts.length}
         hasMultipleProducts={filteredProducts.length > 1}
         isLoading={isLoading}

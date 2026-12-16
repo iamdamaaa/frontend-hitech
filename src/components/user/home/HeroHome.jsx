@@ -118,7 +118,7 @@ function RotatingFeatureBadge() {
   }, [prefersReducedMotion, isInViewport, isTabVisible]);
 
   return (
-    <div
+    <span
       ref={containerRef}
       className="relative grid w-full sm:w-fit max-w-full min-h-[3.5rem] sm:min-h-[4.25rem] items-center rounded-xl border-2 border-[var(--text-charcoal)] bg-[var(--accent-teal)] px-4 py-2.5 sm:px-6 sm:py-3 shadow-[5px_5px_0px_var(--text-charcoal)]"
     >
@@ -138,7 +138,7 @@ function RotatingFeatureBadge() {
       >
         {features[currentIndex]}
       </span>
-    </div>
+    </span>
   );
 }
 
@@ -179,17 +179,17 @@ function HomeHero() {
           </div>
 
           {/* Heading Utama */}
-          <div className="space-y-3 w-full">
-            <h1
-              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight"
+          <h1 className="w-full space-y-3">
+            <span
+              className="block text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight"
               style={{ fontFamily: 'var(--font-h)' }}
             >
-              Your Platform for
-            </h1>
+              Your Platform for{' '}
+            </span>
 
             {/* Kotak Rotasi Fitur Dinamis */}
             <RotatingFeatureBadge />
-          </div>
+          </h1>
 
           {/* Subheading Penawaran */}
           <h2 className="text-lg sm:text-xl font-medium text-[var(--text-charcoal)]/90 max-w-xl pt-2">
@@ -204,6 +204,7 @@ function HomeHero() {
             <input
               type="email"
               required
+              aria-label="Work email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your work email..."
@@ -267,6 +268,7 @@ function HomeHero() {
                   viewBox="0 0 200 200"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
                 >
                   {/* Bayangan Vektor Langsung (menghindari filter: drop-shadow) */}
                   <g opacity="0.4" transform="translate(5, 5)" aria-hidden="true">
@@ -303,6 +305,7 @@ function HomeHero() {
                   viewBox="0 0 160 160"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
                 >
                   {/* Bayangan Vektor Langsung (menghindari filter: drop-shadow) */}
                   <g opacity="0.5" transform="translate(5, 5)" aria-hidden="true">

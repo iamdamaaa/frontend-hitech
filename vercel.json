@@ -5,7 +5,7 @@
       "destination": "https://backend-hitech.vercel.app/api/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!robots\\.txt|sitemap\\.xml|favicon\\.svg|icons\\.svg|assets/).*)",
       "destination": "/index.html"
     }
   ]

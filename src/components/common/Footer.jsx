@@ -171,14 +171,14 @@ function Footer() {
                   {section.title}
                 </h2>
 
-                <ul className="space-y-2">
+                <ul className="space-y-1 sm:space-y-2">
                   {section.items.map((item) => (
                     <li key={item.label}>
                       <a
                         href={item.href}
-                        className="group inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#303841]/90 hover:text-[#A63D2F] transition-colors"
+                        className="group inline-flex items-center min-h-[44px] sm:min-h-0 w-full sm:w-auto py-1.5 sm:py-0.5 gap-2 text-xs sm:text-sm font-bold text-[#303841]/90 hover:text-[#A63D2F] transition-colors"
                       >
-                        <span className="w-1.5 h-1.5 bg-[#FF5722] border border-[#303841] group-hover:bg-[#E5A93B] transition-colors" />
+                        <span className="w-1.5 h-1.5 shrink-0 bg-[#FF5722] border border-[#303841] group-hover:bg-[#E5A93B] transition-colors" />
                         <span>{item.label}</span>
                       </a>
                     </li>
@@ -194,14 +194,14 @@ function Footer() {
           {/* Ikon Media Sosial: FB, YT, LinkedIn, IG, TikTok, Threads, X */}
           <div className="w-full md:w-auto flex flex-col sm:flex-row items-center gap-3">
 
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-2">
               {SOCIAL_LINKS.map((soc) => (
                 <a
                   key={soc.name}
                   href={soc.href}
                   aria-label={soc.name}
                   title={soc.name}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-black bg-[#EFE8DD] text-[#303841] border-2 border-[#303841] shadow-[2px_2px_0px_#303841] ${soc.hoverClass} active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-[transform,box-shadow,background-color,color] duration-150`}
+                  className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 gap-1.5 px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs font-black bg-[#EFE8DD] text-[#303841] border-2 border-[#303841] shadow-[2px_2px_0px_#303841] ${soc.hoverClass} active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-[transform,box-shadow,background-color,color] duration-150`}
                 >
                   {soc.icon}
                   <span className="hidden sm:inline">{soc.shortLabel}</span>

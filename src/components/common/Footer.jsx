@@ -139,7 +139,7 @@ const SOCIAL_LINKS = [
 
 function Footer() {
   return (
-    <footer className="w-full bg-[#EFE8DD] text-[#303841] border-t-2 border-[#303841] font-sans">
+    <footer className="footer-lazy-render w-full bg-[#EFE8DD] text-[#303841] border-t-2 border-[#303841] font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8 space-y-10">
         {/* Brand Header Retro */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b-2 border-[#303841] pb-6">
@@ -201,7 +201,7 @@ function Footer() {
                   href={soc.href}
                   aria-label={soc.name}
                   title={soc.name}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-black bg-[#EFE8DD] text-[#303841] border-2 border-[#303841] shadow-[2px_2px_0px_#303841] ${soc.hoverClass} active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-black bg-[#EFE8DD] text-[#303841] border-2 border-[#303841] shadow-[2px_2px_0px_#303841] ${soc.hoverClass} active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-[transform,box-shadow,background-color,color] duration-150`}
                 >
                   {soc.icon}
                   <span className="hidden sm:inline">{soc.shortLabel}</span>

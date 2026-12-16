@@ -17,10 +17,6 @@
 }
 
 /* GLOBAL RESET & BASE STYLE */
-* {
-  box-sizing: border-box;
-}
-
 html {
   scroll-behavior: smooth;
 }
@@ -46,4 +42,36 @@ button {
 
 img {
   max-width: 100%;
+}
+
+/* BELOW-THE-FOLD FOOTER CONTAINMENT */
+.footer-lazy-render {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 920px;
+  contain-intrinsic-size: auto 920px;
+}
+
+@media (min-width: 640px) {
+  .footer-lazy-render {
+    contain-intrinsic-size: 1px 640px;
+    contain-intrinsic-size: auto 640px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer-lazy-render {
+    contain-intrinsic-size: 1px 520px;
+    contain-intrinsic-size: auto 520px;
+  }
+}
+
+/* ACCESSIBILITY: REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-pulse {
+    animation: none;
+  }
 }

@@ -4,6 +4,7 @@ import Hero from '../../components/user/umkmmarket/Hero.jsx';
 import ProductCard from '../../components/user/umkmmarket/ProductCard.jsx';
 import DetailCard from '../../components/user/umkmmarket/DetailCard.jsx';
 import DefaultImage from '../../assets/DefaultImage.svg';
+import { useProducts } from '@/context/ProductsContext';
 
 const MOBILE_PAGE_SIZE = 4;
 const DESKTOP_PAGE_SIZE = 8;
@@ -92,18 +93,18 @@ function normalizeProduct(raw) {
   };
 }
 
-function UmkmMarket({
-  products: externalProducts = [],
-  isLoading = false,
-  error = null,
-  onRetry,
-  onEnsureLoaded,
-}) {
-  // Memastikan katalog dimuat lewat App.jsx saat rute /umkm-market diakses.
+function UmkmMarket() {
+  const {
+    products: externalProducts,
+    isLoadingProducts: isLoading,
+    productError: error,
+    refreshProducts: onRetry,
+    ensureProductsLoaded: onEnsureLoaded,
+  } = useProducts();
+
+  // Memastikan katalog dimuat lewat ProductsContext saat rute /umkm-market diakses.
   useEffect(() => {
-    if (typeof onEnsureLoaded === 'function') {
-      onEnsureLoaded();
-    }
+    onEnsureLoaded();
   }, [onEnsureLoaded]);
 
   const products = useMemo(

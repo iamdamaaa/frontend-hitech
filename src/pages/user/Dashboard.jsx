@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { api } from "@/lib/api";
 import { getCurrentUser, logoutUser } from "@/service/authService";
+import { useProducts } from "@/context/ProductsContext";
 import DefaultImage from "../../assets/DefaultImage.svg";
 
 const INITIAL_PRODUCT_FORM = {
@@ -21,14 +22,16 @@ const resolveProductImage = (imageUrl) => {
   return trimmed;
 };
 
-function Dashboard({
-  products = [],
-  setProducts,
-  isLoadingProducts = false,
-  fetchError = "",
-  onRefreshProducts,
-  onEnsureLoaded,
-}) {
+function Dashboard() {
+  const {
+    products,
+    setProducts,
+    isLoadingProducts,
+    productError: fetchError,
+    refreshProducts: onRefreshProducts,
+    ensureProductsLoaded: onEnsureLoaded,
+  } = useProducts();
+
   const navigate = useNavigate();
 
   const [currentUser, setCurrentUser] = useState(null);
@@ -74,13 +77,11 @@ function Dashboard({
   }, []);
 
   useEffect(() => {
-  if (typeof onEnsureLoaded === "function") {
     onEnsureLoaded();
-  }
-}, [onEnsureLoaded]);
+  }, [onEnsureLoaded]);
 
-  // Data produk dimiliki App.jsx dan diterima melalui props.
-  // Dashboard tetap mengelola aksi CRUD, lalu memperbarui state milik App.
+  // Data produk dimiliki oleh ProductsContext yang hanya dimuat di /umkm-market atau /dashboard.
+  // Dashboard tetap mengelola aksi CRUD, lalu memperbarui state store produk.
 
   // ACTION GUARD: Fungsi penjaga di level eksekusi logic berbasis role sesi server
   const guardAdminAction = (actionName = "melakukan perubahan data") => {

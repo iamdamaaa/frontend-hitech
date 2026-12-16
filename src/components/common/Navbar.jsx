@@ -53,7 +53,7 @@ function Navbar() {
             <Link
               to="/"
               onClick={closeAllMenus}
-              className="text-xl sm:text-2xl font-black tracking-tight px-3 py-1 bg-[#E5A93B] text-[#303841] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#303841] transition-all"
+              className="text-xl sm:text-2xl font-black tracking-tight px-3 py-1 bg-[#E5A93B] text-[#303841] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#303841] transition-[transform,box-shadow] duration-150"
             >
               {`HiTech`}
             </Link>
@@ -195,7 +195,7 @@ function Navbar() {
             {/* DarkMode Toggle Pill */}
             <button
               type="button"
-              className="px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-[#EFE8DD] text-[#303841] border-2 border-[#303841] shadow-[2px_2px_0px_#303841] hover:bg-[#E5A93B] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+              className="px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-[#EFE8DD] text-[#303841] border-2 border-[#303841] shadow-[2px_2px_0px_#303841] hover:bg-[#E5A93B] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-[transform,box-shadow,background-color] duration-150 cursor-pointer"
             >
               DarkMode
             </button>
@@ -204,7 +204,7 @@ function Navbar() {
             <Link
               to="/sign-in"
               onClick={closeAllMenus}
-              className="hidden md:inline-block px-4 py-1.5 text-sm font-bold bg-[#FF5722] text-[#EFE8DD] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#A63D2F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+              className="hidden md:inline-block px-4 py-1.5 text-sm font-bold bg-[#FF5722] text-[#EFE8DD] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#A63D2F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-[transform,box-shadow,background-color] duration-150"
             >
               Sign In
             </Link>
@@ -216,7 +216,7 @@ function Navbar() {
                 aria-label="Toggle Menu"
                 aria-expanded={isMenuOpen}
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="p-1.5 bg-[#E5A93B] border-2 border-[#303841] shadow-[2px_2px_0px_#303841] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+                className="p-1.5 bg-[#E5A93B] border-2 border-[#303841] shadow-[2px_2px_0px_#303841] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-[transform,box-shadow] duration-150"
               >
                 <img src={menuIcon} alt="Menu List" className="w-5 h-5 block" />
               </button>
@@ -231,7 +231,7 @@ function Navbar() {
           <Link
             to="/#why"
             onClick={closeAllMenus}
-            className="block px-3 py-2 font-bold text-base border-2 border-transparent hover:border-[#303841] hover:bg-[#E5A93B] transition-all"
+            className="block px-3 py-2 font-bold text-base border-2 border-transparent hover:border-[#303841] hover:bg-[#E5A93B] transition-colors duration-150"
           >
             Why HiTech
           </Link>
@@ -325,7 +325,7 @@ function Navbar() {
           <Link
             to="/#pricing"
             onClick={closeAllMenus}
-            className="block px-3 py-2 font-bold text-base border-2 border-transparent hover:border-[#303841] hover:bg-[#E5A93B] transition-all"
+            className="block px-3 py-2 font-bold text-base border-2 border-transparent hover:border-[#303841] hover:bg-[#E5A93B] transition-colors duration-150"
           >
             Pricing
           </Link>
@@ -333,7 +333,7 @@ function Navbar() {
             to="/umkm-market"
             onClick={closeAllMenus}
             className={({ isActive }) =>
-              `block px-3 py-2 font-bold text-base border-2 border-[#303841] transition-all ${
+              `block px-3 py-2 font-bold text-base border-2 border-[#303841] transition-colors duration-150 ${
                 isActive
                   ? "bg-[#76ABAE] text-[#303841]"
                   : "bg-[#76ABAE]/30 hover:bg-[#76ABAE]"
@@ -348,7 +348,7 @@ function Navbar() {
             <Link
               to="/sign-in"
               onClick={closeAllMenus}
-              className="inline-block w-full px-4 py-2 text-sm font-bold bg-[#FF5722] text-[#EFE8DD] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#A63D2F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+              className="inline-block w-full px-4 py-2 text-sm font-bold bg-[#FF5722] text-[#EFE8DD] border-2 border-[#303841] shadow-[3px_3px_0px_#303841] hover:bg-[#A63D2F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-[transform,box-shadow,background-color] duration-150"
             >
               Sign In
             </Link>
